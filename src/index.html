@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Panel</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        html {
+            font-size: 80%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h4>Daftar Services</h4>
+        <div>
+            <a class="btn btn-sm btn-add btn-primary" data-bs-toggle="modal" data-bs-target="#modalInsert">Add New</a>
+        </div>
+        <div>
+            <table class="table table-sm table-striped">
+                <thead>
+                    <tr>
+                        <th>NO</th>
+                        <th>ID</th>
+                        <th>NAME</th>
+                        <th>CWD</th>
+                        <th>SCRIPT</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="modalInsert" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Form Services</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <fieldset>
+                            <div class="row g-1 mb-3">
+                                <div class="col-sm-3">Name</div>
+                                <div class="col-sm-5">
+                                    <input type="text" name="nama" class="form-control form-control-sm" />
+                                </div>
+                            </div>
+
+                            <div class="row g-1">
+                                <div class="col-sm-3">Script</div>
+                                <div class="col-sm-8 dropdown dropdown-dir">
+                                    <div class="input-group input-group-sm">
+                                        <button class="btn btn-outline-secondary" type="button"
+                                            data-bs-toggle="dropdown" data-bs-auto-close="outside">...</button>
+                                        <input type="text" name="script" class="form-control" readonly>
+
+                                        <ul class="dropdown-menu" id="dropdown-dir"
+                                            style="min-width: 100%;max-height: 660px;overflow: auto;"></ul>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <button class="btn btn-primary"> Submit </button>
+                        </fieldset>
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js"></script>
+
+    <script>
+
+        const ico_dir = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-folder-fill" viewBox="0 0 16 16">
+  <path d="M9.828 3h3.982a2 2 0 0 1 1.992 2.181l-.637 7A2 2 0 0 1 13.174 14H2.825a2 2 0 0 1-1.991-1.819l-.637-7a2 2 0 0 1 .342-1.31L.5 3a2 2 0 0 1 2-2h3.672a2 2 0 0 1 1.414.586l.828.828A2 2 0 0 0 9.828 3m-8.322.12q.322-.119.684-.12h5.396l-.707-.707A1 1 0 0 0 6.172 2H2.5a1 1 0 0 0-1 .981z"/>
+</svg>`;
+
+        const ico_fl = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-earmark" viewBox="0 0 16 16">
+  <path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5z"/>
+</svg>`;
+
+        async function getPath() {
+            const i = $('[name="script"]').val();
+            const d = $('#dropdown-dir');
+
+            d.html('');
+
+            const get = await fetch('/explorer/' + i);
+
+            const data = await get.json();
+
+            $.each(data, function (a, b) {
+
+                let ic = ico_dir;
+
+                if (b.isFile) {
+                    ic = ico_fl;
+                }
+
+                const l = $(`<li><a class="dropdown-item" href="#">${ic} ${b.name}</a></li>`);
+
+                d.append(l[0]);
+            })
+
+
+            console.log(data);
+        }
+
+        $('.dropdown-dir').on('show.bs.dropdown', function () {
+            console.log('show');
+
+            getPath();
+
+        })
+
+        $(document).on('submit', 'form', function (e) {
+
+            e.preventDefault();
+
+            const frm = $(this);
+            const formData = new FormData(this);
+
+            const dataObjek = Object.fromEntries(formData.entries());
+
+
+            const ajax = fetch('/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(dataObjek)
+            });
+
+            return false;
+        })
+    </script>
+</body>
+
+</html>
